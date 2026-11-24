@@ -34,3 +34,13 @@ export async function getAnalyticsSnapshotAction(): Promise<{
     return { success: false, error: "فشل تحميل التحليلات" };
   }
 }
+
+export async function getAllRoundsForChartAction() {
+  try {
+    const rounds = await getAllRounds();
+    return { success: true as const, data: rounds };
+  } catch (err) {
+    console.error("[getAllRoundsForChartAction]", err);
+    return { success: false as const, error: "فشل جلب الجولات" };
+  }
+}
