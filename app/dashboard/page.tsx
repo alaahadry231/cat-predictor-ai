@@ -2,7 +2,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { PredictionCard } from "@/components/predictions/PredictionCard";
+import { RankingList } from "@/components/predictions/RankingList";
 import { ITEMS_BY_SLUG } from "@/config/items";
 import {
   getDashboardStats,
@@ -10,31 +11,38 @@ import {
   getItemsFrequency,
 } from "@/lib/db/queries/stats";
 import {
+  getPredictionForRound,
+} from "@/lib/db/queries/predictions";
+import { getLastRoundNumber } from "@/lib/db/queries/rounds";
+import {
   History,
   Sparkles,
   TrendingUp,
   Target,
-  Inbox,
   ArrowLeft,
 } from "lucide-react";
 import { formatDateAr } from "@/lib/utils";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [stats, recentRounds, frequency] = await Promise.all([
+  const [stats, recentRounds, frequency, lastRound] = await Promise.all([
     getDashboardStats(),
     getRecentRounds(10),
     getItemsFrequency(),
+    getLastRoundNumber(),
   ]);
+
+  const nextRoundNumber = lastRound + 1;
+  const prediction = await getPredictionForRound(nextRoundNumber);
 
   const mostFrequentLabel = stats.mostFrequentItem
     ? `${ITEMS_BY_SLUG[stats.mostFrequentItem].emoji} ${ITEMS_BY_SLUG[stats.mostFrequentItem].nameAr}`
     : "—";
 
   const maxCount = Math.max(...frequency.map((f) => f.count), 1);
+  const hasEnoughData = stats.totalRounds >= 2;
 
   return (
     <AppShell
@@ -60,14 +68,16 @@ export default async function DashboardPage() {
             value={stats.totalPredictions}
             icon={Sparkles}
             accent="secondary"
-            hint="سيتم إنشاؤها تلقائياً"
+            hint={
+              prediction ? `توقع #${prediction.targetRoundNumber} جاهز` : "لم يتم توليد توقع"
+            }
           />
           <StatCard
             title="الدقة التاريخية"
             value="—"
             icon={TrendingUp}
             accent="success"
-            hint="بيانات غير كافية"
+            hint="قيد التقييم"
           />
           <StatCard
             title="أكثر عنصر ظهوراً"
@@ -82,28 +92,35 @@ export default async function DashboardPage() {
           />
         </div>
 
-        {/* التوقع القادم (لسا بدون محرك) */}
-        <Card>
-          <CardHeader>
-            <CardTitle>التوقع القادم</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <EmptyState
-              icon={Inbox}
-              title="محرك التوقعات قيد التطوير"
-              description="سيتم تفعيل التوقعات بمجرد اكتمال محرك التحليل. حالياً يمكنك متابعة سجل الجولات."
-              action={
-                <Link href="/rounds/new">
-                  <Button size="sm">تسجيل جولة</Button>
-                </Link>
-              }
+        {/* التوقع القادم + الترتيب */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div className="lg:col-span-3">
+            <PredictionCard
+              prediction={prediction}
+              nextRoundNumber={nextRoundNumber}
+              hasEnoughData={hasEnoughData}
             />
-          </CardContent>
-        </Card>
+          </div>
+          <div className="lg:col-span-2">
+            {prediction ? (
+              <RankingList rankedItems={prediction.rankedItems} />
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>ترتيب العناصر</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-text-secondary text-center py-8">
+                    سيظهر الترتيب بعد توليد التوقع
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
 
         {/* توزيع التكرار + آخر الجولات */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* توزيع التكرار */}
           <Card>
             <CardHeader>
               <CardTitle>توزيع العناصر</CardTitle>
@@ -144,7 +161,6 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* آخر الجولات */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>آخر الجولات</CardTitle>
