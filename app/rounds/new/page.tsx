@@ -1,12 +1,16 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { AddRoundForm } from "@/components/rounds/AddRoundForm";
 import { getNextRoundNumberAction } from "@/lib/actions/rounds";
+import { getAllRoundsForPrediction } from "@/lib/db/queries/rounds";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 
 export const dynamic = "force-dynamic";
 
 export default async function AddRoundPage() {
-  const nextRound = await getNextRoundNumberAction();
+  const [nextRound, allRounds] = await Promise.all([
+    getNextRoundNumberAction(),
+    getAllRoundsForPrediction(),
+  ]);
 
   return (
     <AppShell
@@ -22,7 +26,7 @@ export default async function AddRoundPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <AddRoundForm nextRoundNumber={nextRound} />
+            <AddRoundForm nextRoundNumber={nextRound} allRounds={allRounds} />
           </CardContent>
         </Card>
       </div>

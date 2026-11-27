@@ -6,14 +6,16 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { saveRoundAction } from "@/lib/actions/rounds";
 import type { ItemSlug } from "@/config/items";
-import { Save, RotateCcw, Zap } from "lucide-react";
+import { Save, RotateCcw, Zap, ListChecks } from "lucide-react";
 import { ITEMS_BY_SLUG } from "@/config/items";
+import { generateTop5Prediction } from "@/lib/prediction/ensemble";
 
 export interface AddRoundFormProps {
   nextRoundNumber: number;
+  allRounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>; // نمرر الجولات هنا
 }
 
-export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
+export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) {
   const { showToast } = useToast();
   const [isPending, startTransition] = useTransition();
 
@@ -44,12 +46,51 @@ export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
         setCurrentRound(result.data.roundNumber + 1);
         setSelected(null);
         setNotes("");
-
-        if (!quickMode) {
-          // في الوضع العادي، نمسح كل شي
-        }
       } else {
         showToast(result.error, "error");
+      }
+    });
+  };
+
+  // دالة "توقع الـ 5 وتسجيلهم تلقائياً"
+  const handleQuick5 = () => {
+    if (allRounds.length < 2) {
+      showToast("نحتاج جولتين على الأقل لتوليد التوقعات", "warning");
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const top5 = generateTop5Prediction({ rounds: allRounds });
+        const all = [...top5.vegetables, ...top5.meats];
+        
+        // نسجلهم واحد ورا التاني
+        let currentNum = nextRoundNumber;
+        let savedCount = 0;
+
+        for (const item of all) {
+          const formData = new FormData();
+          formData.set("itemSlug", item.slug);
+          formData.set("notes", "تم توليده تلقائياً (توقع الـ 5)");
+          
+          const result = await saveRoundAction(formData);
+          if (result.success) {
+            savedCount++;
+            currentNum = result.data.roundNumber + 1;
+          } else {
+            console.error("Failed to save", item.slug, result.error);
+          }
+        }
+
+        if (savedCount > 0) {
+          showToast(`✅ تم حفظ ${savedCount} جولات (توقع الـ 5)`, "success");
+          setCurrentRound(currentNum);
+          // نحدّث الصفحة عشان الـ nextRoundNumber يتحدث
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء التوليد", "error");
       }
     });
   };
@@ -79,18 +120,31 @@ export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setQuickMode(!quickMode)}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
-            quickMode
-              ? "bg-accent/15 border-accent/30 text-accent"
-              : "bg-white/5 border-white/10 text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          <Zap className="h-4 w-4" />
-          {quickMode ? "الوضع السريع مفعّل" : "الوضع السريع"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setQuickMode(!quickMode)}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
+              quickMode
+                ? "bg-accent/15 border-accent/30 text-accent"
+                : "bg-white/5 border-white/10 text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <Zap className="h-4 w-4" />
+            {quickMode ? "الوضع السريع مفعّل" : "الوضع السريع"}
+          </button>
+
+          {/* الزر الجديد لتوليد الـ 5 */}
+          <button
+            type="button"
+            onClick={handleQuick5}
+            disabled={isPending || allRounds.length < 2}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all bg-primary/15 border-primary/30 text-primary hover:bg-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ListChecks className="h-4 w-4" />
+            توقع الـ 5 وحفظهم
+          </button>
+        </div>
       </div>
 
       {/* اختيار العنصر */}
