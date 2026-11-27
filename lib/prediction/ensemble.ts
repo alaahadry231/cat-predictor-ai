@@ -99,3 +99,34 @@ export function runEnsemble(
     modelVersion: "1.0.0",
   };
 }
+
+import { ITEMS_BY_SLUG, MEAT_ITEMS, VEGETABLE_ITEMS } from "@/config/items";
+
+/**
+ * توليد 5 نتائج مقترحة (3 خضار + 2 لحوم)
+ * بناءً على أعلى احتمالات من الـ Ensemble
+ */
+export function generateTop5Prediction(
+  input: ModelInput
+): {
+  vegetables: Array<{ slug: ItemSlug; probability: number }>;
+  meats: Array<{ slug: ItemSlug; probability: number }>;
+} {
+  const output = runEnsemble(input);
+  
+  // نرتب العناصر حسب الاحتمال
+  const ranked = [...output.ranked].sort((a, b) => b.probability - a.probability);
+  
+  // نفصل الخضار عن اللحوم
+  const rankedVeg = ranked.filter(r => 
+    VEGETABLE_ITEMS.some(v => v.slug === r.slug)
+  );
+  const rankedMeat = ranked.filter(r => 
+    MEAT_ITEMS.some(m => m.slug === r.slug)
+  );
+
+  return {
+    vegetables: rankedVeg.slice(0, 3).map(r => ({ slug: r.slug, probability: r.probability })),
+    meats: rankedMeat.slice(0, 2).map(r => ({ slug: r.slug, probability: r.probability })),
+  };
+}

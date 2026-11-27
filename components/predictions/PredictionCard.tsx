@@ -1,13 +1,14 @@
 "use client";
 
 import { useTransition } from "react";
-import { ITEMS_BY_SLUG } from "@/config/items";
+import { ITEMS_BY_SLUG, type ItemSlug } from "@/config/items"; // تعديل: استيراد ItemSlug
 import type { Prediction } from "@/types";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { generateAndSavePredictionAction } from "@/lib/actions/predictions";
+import { generateTop5Prediction } from "@/lib/prediction/ensemble";
 import { formatDateAr, cn } from "@/lib/utils";
 import {
   Sparkles,
@@ -15,6 +16,7 @@ import {
   TrendingUp,
   Brain,
   Database,
+  ListChecks,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -22,6 +24,7 @@ export interface PredictionCardProps {
   prediction: Prediction | null;
   nextRoundNumber: number;
   hasEnoughData: boolean;
+  rounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>; // تعديل: ItemSlug بدل string
 }
 
 const confidenceConfig = {
@@ -34,6 +37,7 @@ export function PredictionCard({
   prediction,
   nextRoundNumber,
   hasEnoughData,
+  rounds,
 }: PredictionCardProps) {
   const { showToast } = useToast();
   const router = useRouter();
@@ -54,7 +58,29 @@ export function PredictionCard({
     });
   };
 
-  // لا يوجد توقع
+  const handleGenerateTop5 = () => {
+    if (rounds.length < 2) {
+      showToast("نحتاج جولتين على الأقل لتوليد التوقعات", "warning");
+      return;
+    }
+
+    try {
+      const top5 = generateTop5Prediction({ rounds });
+      const all = [...top5.vegetables, ...top5.meats];
+      const list = all
+        .map(
+          (item) =>
+            `${ITEMS_BY_SLUG[item.slug].emoji} ${ITEMS_BY_SLUG[item.slug].nameAr}`
+        )
+        .join("، ");
+
+      showToast(`توقع الـ 5 (3 خضار + 2 لحوم): ${list}`, "info");
+    } catch (err) {
+      console.error(err);
+      showToast("حدث خطأ أثناء توليد الـ 5 نتائج", "error");
+    }
+  };
+
   if (!prediction) {
     return (
       <Card className="relative overflow-hidden">
@@ -80,7 +106,7 @@ export function PredictionCard({
             size="lg"
           >
             <Sparkles className="h-4 w-4" />
-            توليد التوقع
+            توليد التوقع (عنصر واحد)
           </Button>
         </CardContent>
       </Card>
@@ -89,7 +115,8 @@ export function PredictionCard({
 
   const topItem = ITEMS_BY_SLUG[prediction.topPrediction];
   const conf = confidenceConfig[prediction.confidenceLevel];
-  const probability = prediction.probabilityDistribution[prediction.topPrediction];
+  const probability =
+    prediction.probabilityDistribution[prediction.topPrediction];
   const top3 = prediction.rankedItems.slice(0, 3);
 
   return (
@@ -97,34 +124,40 @@ export function PredictionCard({
       <div className="absolute inset-0 bg-gradient-to-bl from-primary/10 via-transparent to-transparent pointer-events-none" />
 
       <CardContent className="relative p-6 space-y-6">
-        {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="primary">
                 الجولة #{prediction.targetRoundNumber}
               </Badge>
-              <Badge variant={conf.variant}>
-                ثقة {conf.label}
-              </Badge>
+              <Badge variant={conf.variant}>ثقة {conf.label}</Badge>
             </div>
             <p className="text-xs text-text-secondary">
               تم الإنشاء: {formatDateAr(prediction.createdAt)}
             </p>
           </div>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleGenerate}
-            isLoading={isPending}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            إعادة التوليد
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleGenerate}
+              isLoading={isPending}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              إعادة التوليد
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleGenerateTop5}
+            >
+              <ListChecks className="h-3.5 w-3.5" />
+              توقع الـ 5 (خضار + لحوم)
+            </Button>
+          </div>
         </div>
 
-        {/* البطل: التوقع الأقوى */}
         <div className="flex items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-bl from-white/[0.04] to-transparent border border-white/10">
           <div className="flex items-center gap-4">
             <div
@@ -138,7 +171,7 @@ export function PredictionCard({
             </div>
             <div>
               <p className="text-xs text-text-secondary mb-1">
-                التوقع الأقوى
+                التوقع الأقوى (عنصر واحد)
               </p>
               <h3 className="text-2xl font-bold text-text-primary">
                 {topItem.nameAr}
@@ -159,10 +192,9 @@ export function PredictionCard({
           </div>
         </div>
 
-        {/* Top 3 */}
         <div>
           <p className="text-xs font-bold text-text-secondary mb-2">
-            أقوى 3 توقعات
+            أقوى 3 توقعات (عناصر فردية)
           </p>
           <div className="grid grid-cols-3 gap-2">
             {top3.map((item) => {
@@ -189,7 +221,6 @@ export function PredictionCard({
           </div>
         </div>
 
-        {/* Footer stats */}
         <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/10">
           <div className="flex items-center gap-2">
             <Brain className="h-4 w-4 text-primary" />

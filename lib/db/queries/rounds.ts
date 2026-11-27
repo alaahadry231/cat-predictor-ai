@@ -205,3 +205,21 @@ export async function getRoundsCount(): Promise<number> {
   const rows = await sql`SELECT COUNT(*)::int as count FROM rounds`;
   return (rows[0]?.count as number) ?? 0;
 }
+
+/**
+ * جلب كل الجولات (لأغراض التوقع)
+ */
+export async function getAllRoundsForPrediction(): Promise<
+  Array<{ roundNumber: number; itemSlug: ItemSlug }>
+> {
+  const rows = await sql`
+    SELECT round_number, item_slug
+    FROM rounds
+    ORDER BY round_number ASC
+  `;
+
+  return rows.map((r) => ({
+    roundNumber: r.round_number as number,
+    itemSlug: r.item_slug as ItemSlug, // هنا استخدمنا ItemSlug بدل string
+  }));
+}

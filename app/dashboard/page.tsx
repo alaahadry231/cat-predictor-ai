@@ -13,7 +13,7 @@ import {
 import {
   getPredictionForRound,
 } from "@/lib/db/queries/predictions";
-import { getLastRoundNumber } from "@/lib/db/queries/rounds";
+import { getLastRoundNumber, getAllRoundsForPrediction } from "@/lib/db/queries/rounds";
 import {
   History,
   Sparkles,
@@ -27,11 +27,12 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [stats, recentRounds, frequency, lastRound] = await Promise.all([
+  const [stats, recentRounds, frequency, lastRound, allRounds] = await Promise.all([
     getDashboardStats(),
     getRecentRounds(10),
     getItemsFrequency(),
     getLastRoundNumber(),
+    getAllRoundsForPrediction(), // جلب كل الجولات للتوقع
   ]);
 
   const nextRoundNumber = lastRound + 1;
@@ -99,6 +100,7 @@ export default async function DashboardPage() {
               prediction={prediction}
               nextRoundNumber={nextRoundNumber}
               hasEnoughData={hasEnoughData}
+              rounds={allRounds} // تمرير كل الجولات هنا
             />
           </div>
           <div className="lg:col-span-2">
