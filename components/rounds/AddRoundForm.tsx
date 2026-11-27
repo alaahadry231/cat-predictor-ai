@@ -12,7 +12,7 @@ import { generateTop5Prediction } from "@/lib/prediction/ensemble";
 
 export interface AddRoundFormProps {
   nextRoundNumber: number;
-  allRounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>; // نمرر الجولات هنا
+  allRounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>;
 }
 
 export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) {
@@ -52,47 +52,29 @@ export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) 
     });
   };
 
-  // دالة "توقع الـ 5 وتسجيلهم تلقائياً"
-  const handleQuick5 = () => {
+  // 🔥 الزر الجديد: يعرض التوقعات فقط، بدون حفظ
+  const handleShowTop5 = () => {
     if (allRounds.length < 2) {
       showToast("نحتاج جولتين على الأقل لتوليد التوقعات", "warning");
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const top5 = generateTop5Prediction({ rounds: allRounds });
-        const all = [...top5.vegetables, ...top5.meats];
-        
-        // نسجلهم واحد ورا التاني
-        let currentNum = nextRoundNumber;
-        let savedCount = 0;
+    try {
+      const top5 = generateTop5Prediction({ rounds: allRounds });
+      const all = [...top5.vegetables, ...top5.meats];
+      
+      const list = all
+        .map(
+          (item) =>
+            `${ITEMS_BY_SLUG[item.slug].emoji} ${ITEMS_BY_SLUG[item.slug].nameAr}`
+        )
+        .join(" ، ");
 
-        for (const item of all) {
-          const formData = new FormData();
-          formData.set("itemSlug", item.slug);
-          formData.set("notes", "تم توليده تلقائياً (توقع الـ 5)");
-          
-          const result = await saveRoundAction(formData);
-          if (result.success) {
-            savedCount++;
-            currentNum = result.data.roundNumber + 1;
-          } else {
-            console.error("Failed to save", item.slug, result.error);
-          }
-        }
-
-        if (savedCount > 0) {
-          showToast(`✅ تم حفظ ${savedCount} جولات (توقع الـ 5)`, "success");
-          setCurrentRound(currentNum);
-          // نحدّث الصفحة عشان الـ nextRoundNumber يتحدث
-          window.location.reload();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast("حدث خطأ أثناء التوليد", "error");
-      }
-    });
+      showToast(`التوقعات المقترحة (3 خضار + 2 لحوم): ${list}`, "info", 8000);
+    } catch (err) {
+      console.error(err);
+      showToast("حدث خطأ أثناء توليد التوقعات", "error");
+    }
   };
 
   const handleReset = () => {
@@ -134,15 +116,15 @@ export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) 
             {quickMode ? "الوضع السريع مفعّل" : "الوضع السريع"}
           </button>
 
-          {/* الزر الجديد لتوليد الـ 5 */}
+          {/* زر عرض التوقعات الخمسة */}
           <button
             type="button"
-            onClick={handleQuick5}
+            onClick={handleShowTop5}
             disabled={isPending || allRounds.length < 2}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all bg-primary/15 border-primary/30 text-primary hover:bg-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ListChecks className="h-4 w-4" />
-            توقع الـ 5 وحفظهم
+            عرض توقع الـ 5
           </button>
         </div>
       </div>
