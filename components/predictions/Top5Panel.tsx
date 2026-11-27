@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect } from "react"; // إضافة useEffect
 import { ITEMS_BY_SLUG, type ItemSlug } from "@/config/items";
 import { generateTop5Prediction } from "@/lib/prediction/ensemble";
