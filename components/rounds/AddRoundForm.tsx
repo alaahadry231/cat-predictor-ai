@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { saveRoundAction } from "@/lib/actions/rounds";
 import type { ItemSlug } from "@/config/items";
-import { Save, RotateCcw, Zap, ListChecks } from "lucide-react";
+import { Save, RotateCcw, Zap } from "lucide-react";
 import { ITEMS_BY_SLUG } from "@/config/items";
-import { generateTop5Prediction } from "@/lib/prediction/ensemble";
+import { useRouter } from "next/navigation";
 
 export interface AddRoundFormProps {
   nextRoundNumber: number;
-  allRounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>;
 }
 
-export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) {
+export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
   const { showToast } = useToast();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [selected, setSelected] = useState<ItemSlug | null>(null);
@@ -46,35 +46,13 @@ export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) 
         setCurrentRound(result.data.roundNumber + 1);
         setSelected(null);
         setNotes("");
+        
+        // تحديث الصفحة عشان التوقعات تتحدث فوراً
+        router.refresh();
       } else {
         showToast(result.error, "error");
       }
     });
-  };
-
-  // 🔥 الزر الجديد: يعرض التوقعات فقط، بدون حفظ
-  const handleShowTop5 = () => {
-    if (allRounds.length < 2) {
-      showToast("نحتاج جولتين على الأقل لتوليد التوقعات", "warning");
-      return;
-    }
-
-    try {
-      const top5 = generateTop5Prediction({ rounds: allRounds });
-      const all = [...top5.vegetables, ...top5.meats];
-      
-      const list = all
-        .map(
-          (item) =>
-            `${ITEMS_BY_SLUG[item.slug].emoji} ${ITEMS_BY_SLUG[item.slug].nameAr}`
-        )
-        .join(" ، ");
-
-      showToast(`التوقعات المقترحة (3 خضار + 2 لحوم): ${list}`, "info", 8000);
-    } catch (err) {
-      console.error(err);
-      showToast("حدث خطأ أثناء توليد التوقعات", "error");
-    }
   };
 
   const handleReset = () => {
@@ -102,31 +80,18 @@ export function AddRoundForm({ nextRoundNumber, allRounds }: AddRoundFormProps) 
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setQuickMode(!quickMode)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
-              quickMode
-                ? "bg-accent/15 border-accent/30 text-accent"
-                : "bg-white/5 border-white/10 text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <Zap className="h-4 w-4" />
-            {quickMode ? "الوضع السريع مفعّل" : "الوضع السريع"}
-          </button>
-
-          {/* زر عرض التوقعات الخمسة */}
-          <button
-            type="button"
-            onClick={handleShowTop5}
-            disabled={isPending || allRounds.length < 2}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all bg-primary/15 border-primary/30 text-primary hover:bg-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ListChecks className="h-4 w-4" />
-            عرض توقع الـ 5
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setQuickMode(!quickMode)}
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
+            quickMode
+              ? "bg-accent/15 border-accent/30 text-accent"
+              : "bg-white/5 border-white/10 text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          <Zap className="h-4 w-4" />
+          {quickMode ? "الوضع السريع مفعّل" : "الوضع السريع"}
+        </button>
       </div>
 
       {/* اختيار العنصر */}
