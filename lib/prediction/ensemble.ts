@@ -1,5 +1,5 @@
 import type { ItemSlug } from "@/config/items";
-import { GAME_ITEMS } from "@/config/items";
+import { GAME_ITEMS, ITEMS_BY_SLUG, MEAT_ITEMS, VEGETABLE_ITEMS } from "@/config/items";
 import type {
   ModelInput,
   PredictionOutput,
@@ -14,6 +14,7 @@ import {
   gapModel,
   transitionModel,
   trendModel,
+  categoryModel,
 } from "./models";
 
 /**
@@ -21,12 +22,13 @@ import {
  * مجموع الأوزان = 1
  */
 export const DEFAULT_WEIGHTS: Record<string, number> = {
-  historical: 0.20,
-  recent: 0.20,
-  "weighted-recency": 0.15,
-  gap: 0.10,
-  transition: 0.20,
-  trend: 0.15,
+  historical: 0.12,
+  recent: 0.15,
+  "weighted-recency": 0.13,
+  gap: 0.25,
+  transition: 0.25,
+  trend: 0.10,
+  category: 0.10,
 };
 
 const ALL_MODELS: PredictionModel[] = [
@@ -36,6 +38,7 @@ const ALL_MODELS: PredictionModel[] = [
   gapModel,
   transitionModel,
   trendModel,
+  categoryModel,
 ];
 
 /**
@@ -99,8 +102,6 @@ export function runEnsemble(
     modelVersion: "1.0.0",
   };
 }
-
-import { ITEMS_BY_SLUG, MEAT_ITEMS, VEGETABLE_ITEMS } from "@/config/items";
 
 /**
  * توليد 5 نتائج مقترحة (3 خضار + 2 لحوم)
