@@ -38,6 +38,17 @@ export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
       const result = await saveRoundAction(formData);
 
       if (result.success) {
+        // 🔥 قراءة التوقعات السابقة والمقارنة
+        const lastPredictions = JSON.parse(
+          localStorage.getItem("cat-predictor-last-predictions") || "[]"
+        );
+        const isPredicted = lastPredictions.includes(selected);
+
+        // إرسال الحدث للمكون WinLossTracker
+        window.dispatchEvent(
+          new CustomEvent("round-result", { detail: { isPredicted } })
+        );
+
         showToast(
           `✅ تم حفظ الجولة #${result.data.roundNumber} — ${ITEMS_BY_SLUG[selected].nameAr}`,
           "success"
@@ -46,7 +57,7 @@ export function AddRoundForm({ nextRoundNumber }: AddRoundFormProps) {
         setCurrentRound(result.data.roundNumber + 1);
         setSelected(null);
         setNotes("");
-        
+
         // تحديث الصفحة عشان التوقعات تتحدث فوراً
         router.refresh();
       } else {

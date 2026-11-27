@@ -1,3 +1,4 @@
+import { useEffect } from "react"; // إضافة useEffect
 import { ITEMS_BY_SLUG, type ItemSlug } from "@/config/items";
 import { generateTop5Prediction } from "@/lib/prediction/ensemble";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -10,6 +11,18 @@ export function Top5Panel({
   allRounds: Array<{ roundNumber: number; itemSlug: ItemSlug }>;
   targetRound: number;
 }) {
+  // حفظ التوقعات في localStorage عند كل تغيير
+  useEffect(() => {
+    if (allRounds.length >= 2) {
+      const top5 = generateTop5Prediction({ rounds: allRounds });
+      const all = [...top5.vegetables, ...top5.meats];
+      localStorage.setItem(
+        "cat-predictor-last-predictions",
+        JSON.stringify(all.map((i) => i.slug))
+      );
+    }
+  }, [allRounds]);
+
   if (allRounds.length < 2) {
     return (
       <Card>
