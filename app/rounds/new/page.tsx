@@ -1,16 +1,19 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { AddRoundForm } from "@/components/rounds/AddRoundForm";
 import { Top5Panel } from "@/components/predictions/Top5Panel";
+import { RecentRoundsMini } from "@/components/rounds/RecentRoundsMini"; // جديد
 import { getNextRoundNumberAction } from "@/lib/actions/rounds";
 import { getAllRoundsForPrediction } from "@/lib/db/queries/rounds";
+import { getAllRounds } from "@/lib/db/queries/rounds"; // جديد
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 
 export const dynamic = "force-dynamic";
 
 export default async function AddRoundPage() {
-  const [nextRound, allRounds] = await Promise.all([
+  const [nextRound, allRounds, allRoundsFull] = await Promise.all([
     getNextRoundNumberAction(),
     getAllRoundsForPrediction(),
+    getAllRounds(), // جلب الجولات كاملة (للعرض)
   ]);
 
   return (
@@ -35,9 +38,12 @@ export default async function AddRoundPage() {
           </Card>
         </div>
 
-        {/* العمود الأيمن: التوقعات الثابتة */}
-        <div className="lg:col-span-1">
+        {/* العمود الأيمن: التوقعات + السجل */}
+        <div className="lg:col-span-1 space-y-6">
           <Top5Panel allRounds={allRounds} targetRound={nextRound} />
+          
+          {/* السجل السريع - جديد */}
+          <RecentRoundsMini rounds={allRoundsFull.slice(0, 20)} />
         </div>
 
       </div>
