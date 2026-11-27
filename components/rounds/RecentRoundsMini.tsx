@@ -2,7 +2,6 @@ import { ITEMS_BY_SLUG } from "@/config/items";
 import type { ItemSlug } from "@/config/items";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { History } from "lucide-react";
-import { formatDateAr } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 interface RecentRound {
@@ -12,8 +11,8 @@ interface RecentRound {
 }
 
 export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
-  // نأخذ آخر 20 جولة فقط
-  const recent = [...rounds].sort((a, b) => b.roundNumber - a.roundNumber).slice(0, 20);
+  // نأخذ آخر 30 جولة
+  const recent = [...rounds].sort((a, b) => b.roundNumber - a.roundNumber).slice(0, 30);
 
   if (recent.length === 0) {
     return (
@@ -41,38 +40,27 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
           آخر {recent.length} جولة
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
-        <div className="max-h-[400px] overflow-y-auto">
-          {recent.map((round, idx) => {
+      <CardContent>
+        {/* شبكة المربعات - مثل الصورة */}
+        <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
+          {recent.map((round, index) => {
             const item = ITEMS_BY_SLUG[round.itemSlug];
-            const isLatest = idx === 0; // أحدث جولة
+            
+            // 🔥 التعديل هنا: الخانة رقم 9 (index 8) تكون خضراء دائماً
+            const isNinthPosition = index === 8; 
 
             return (
               <div
                 key={round.roundNumber}
+                title={`الجولة #${round.roundNumber} — ${item.nameAr}`}
                 className={cn(
-                  "flex items-center justify-between px-4 py-2 border-b border-white/5 last:border-0",
-                  isLatest ? "bg-success/10 border-r-2 border-r-success" : "hover:bg-white/[0.02]"
+                  "aspect-square rounded-lg flex items-center justify-center text-2xl border transition-all hover:scale-110 cursor-default",
+                  isNinthPosition
+                    ? "bg-success/20 border-success shadow-[0_0_10px_rgba(34,197,94,0.3)]"
+                    : "bg-white/[0.03] border-white/10 hover:border-white/30"
                 )}
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={cn(
-                    "text-xs font-bold w-12 shrink-0",
-                    isLatest ? "text-success" : "text-text-secondary"
-                  )}>
-                    #{round.roundNumber}
-                  </span>
-                  <span className="text-xl shrink-0">{item.emoji}</span>
-                  <span className={cn(
-                    "text-sm font-bold truncate",
-                    isLatest ? "text-success" : "text-text-primary"
-                  )}>
-                    {item.nameAr}
-                  </span>
-                </div>
-                <span className="text-[10px] text-text-secondary shrink-0">
-                  {formatDateAr(round.createdAt).split("،")[1]?.trim() || ""}
-                </span>
+                {item.emoji}
               </div>
             );
           })}
