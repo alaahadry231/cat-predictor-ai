@@ -23,8 +23,17 @@ export default async function AddRoundPage() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* العمود الأيسر: نموذج الإدخال + السجل */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* ✅ على الموبايل: نعرض التوقعات والرابح/الخاسر أولاً (order-1) */}
+        {/* ✅ على الديسكتوب: نعرض نموذج الإدخال أولاً (order-2) */}
+        
+        {/* العمود الأيمن (على الموبايل يظهر أولاً) */}
+        <div className="lg:col-span-1 lg:order-2 space-y-6">
+          <Top5Panel allRounds={allRounds} targetRound={nextRound} />
+          <WinLossTracker />
+        </div>
+
+        {/* العمود الأيسر (على الموبايل يظهر ثانياً) */}
+        <div className="lg:col-span-2 lg:order-1 space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>تسجيل نتيجة الجولة</CardTitle>
@@ -36,17 +45,11 @@ export default async function AddRoundPage() {
               <AddRoundForm nextRoundNumber={nextRound} />
             </CardContent>
           </Card>
-
-          {/* السجل السريع (مربعات) */}
-          <RecentRoundsMini rounds={allRoundsFull.slice(0, 30)} />
         </div>
 
-        {/* العمود الأيمن: التوقعات + النتيجة */}
-        <div className="lg:col-span-1 space-y-6">
-          <Top5Panel allRounds={allRounds} targetRound={nextRound} />
-          
-          {/* شريط الرابح والخاسر */}
-          <WinLossTracker />
+        {/* آخر الجولات - تأخذ عرض كامل على الموبايل، وتحت كل شي */}
+        <div className="lg:col-span-3">
+          <RecentRoundsMini rounds={allRoundsFull.slice(0, 30)} />
         </div>
 
       </div>
