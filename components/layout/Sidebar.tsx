@@ -28,6 +28,7 @@ const navigation = [
   { href: "/insights", label: "التحليل الذكي", icon: Brain },
   { href: "/settings", label: "الإعدادات", icon: Settings },
   { href: "/patterns", label: "الأنماط", icon: Repeat },
+  { href: "/smart-insights", label: "التنبؤ الذكي", icon: Sparkles },
 ];
 
 export interface SidebarProps {
