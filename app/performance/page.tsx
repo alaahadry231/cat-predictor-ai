@@ -13,6 +13,7 @@ import {
   BarChart3,
   Activity,
 } from "lucide-react";
+import Link from "next/link"; // ✅ إضافة Link
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,15 @@ export default async function PerformancePage() {
       description={`تحليل ${summary.totalRounds} جولة تاريخية`}
     >
       <div className="space-y-6">
+        {/* ✅ زر الانتقال لمقارنة النماذج */}
+        <div className="flex justify-end">
+          <Link href="/performance/models">
+            <button className="px-4 py-2 rounded-lg bg-primary/15 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/25 transition-colors">
+              مقارنة النماذج →
+            </button>
+          </Link>
+        </div>
+
         {/* بطاقات الأداء */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
