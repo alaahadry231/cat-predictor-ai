@@ -22,13 +22,13 @@ import {
  * مجموع الأوزان = 1
  */
 export const DEFAULT_WEIGHTS: Record<string, number> = {
-  historical: 0.12,
-  recent: 0.15,
-  "weighted-recency": 0.13,
-  gap: 0.25,
-  transition: 0.25,
+  historical: 0.10,
+  recent: 0.12,
+  "weighted-recency": 0.15, // تحسن أداؤه (20.19%)
+  gap: 0.05,               // خفضناه (4.07% - الأسوأ)
+  transition: 0.35,        // رفعناه (21.67% - الأفضل)
   trend: 0.10,
-  category: 0.10,
+  category: 0.13,          // رفعناه قليلاً لدعم اللحوم
 };
 
 const ALL_MODELS: PredictionModel[] = [
