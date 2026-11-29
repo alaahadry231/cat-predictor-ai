@@ -15,6 +15,7 @@ import {
   transitionModel,
   trendModel,
   categoryModel,
+  patternBasedModel,
 } from "./models";
 
 /**
@@ -22,13 +23,14 @@ import {
  * مجموع الأوزان = 1
  */
 export const DEFAULT_WEIGHTS: Record<string, number> = {
-  historical: 0.12,
-  recent: 0.15,
-  "weighted-recency": 0.13,
-  gap: 0.25,
-  transition: 0.25,
-  trend: 0.10,
-  category: 0.10,
+  historical: 0.10,
+  recent: 0.13,
+  "weighted-recency": 0.12,
+  gap: 0.10,              // خفضناها
+  transition: 0.20,       // خفضناها
+  trend: 0.08,
+  category: 0.07,
+  "pattern-based": 0.20,  // جديد — وزن عالي (لأنه بيلتقط الأنماط)
 };
 
 const ALL_MODELS: PredictionModel[] = [
@@ -39,6 +41,7 @@ const ALL_MODELS: PredictionModel[] = [
   transitionModel,
   trendModel,
   categoryModel,
+  patternBasedModel, // ✅ أضفنا النموذج الجديد هنا
 ];
 
 /**
