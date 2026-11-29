@@ -14,6 +14,7 @@ import {
   Brain,
   Settings,
   Cat,
+  Repeat,
 } from "lucide-react";
 
 const navigation = [
@@ -26,6 +27,7 @@ const navigation = [
   { href: "/performance", label: "أداء التوقعات", icon: TrendingUp },
   { href: "/insights", label: "التحليل الذكي", icon: Brain },
   { href: "/settings", label: "الإعدادات", icon: Settings },
+  { href: "/patterns", label: "الأنماط", icon: Repeat },
 ];
 
 export interface SidebarProps {
