@@ -44,11 +44,16 @@ export default async function PerformancePage() {
       description={`تحليل ${summary.totalRounds} جولة تاريخية`}
     >
       <div className="space-y-6">
-        {/* ✅ زر الانتقال لمقارنة النماذج */}
-        <div className="flex justify-end">
+        {/* ✅ أزرار الانتقال لمقارنة النماذج و Calibration */}
+        <div className="flex flex-wrap justify-end gap-2">
           <Link href="/performance/models">
             <button className="px-4 py-2 rounded-lg bg-primary/15 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/25 transition-colors">
               مقارنة النماذج →
+            </button>
+          </Link>
+          <Link href="/performance/calibration">
+            <button className="px-4 py-2 rounded-lg bg-accent/15 border border-accent/30 text-accent text-sm font-bold hover:bg-accent/25 transition-colors">
+              Calibration Chart →
             </button>
           </Link>
         </div>
