@@ -26,11 +26,11 @@ export const DEFAULT_WEIGHTS: Record<string, number> = {
   historical: 0.10,
   recent: 0.13,
   "weighted-recency": 0.12,
-  gap: 0.10,              // خفضناها
-  transition: 0.20,       // خفضناها
+  gap: 0.10,
+  transition: 0.22,        // رفعناها
   trend: 0.08,
-  category: 0.07,
-  "pattern-based": 0.20,  // جديد — وزن عالي (لأنه بيلتقط الأنماط)
+  category: 0.10,          // رفعناها
+  "pattern-based": 0.15,   // خفضناها
 };
 
 const ALL_MODELS: PredictionModel[] = [
