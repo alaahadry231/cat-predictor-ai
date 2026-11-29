@@ -45,8 +45,7 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
         <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
           {recent.map((round, index) => {
             const item = ITEMS_BY_SLUG[round.itemSlug];
-            
-            // 🔥 التعديل هنا: الخانة رقم 9 (index 8) تكون خضراء دائماً
+            // الخانة رقم 9 (index 8) تكون خضراء دائماً
             const isNinthPosition = index === 8; 
 
             return (

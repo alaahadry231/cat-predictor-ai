@@ -37,8 +37,8 @@ export default async function AddRoundPage() {
             </CardContent>
           </Card>
 
-          {/* السجل السريع */}
-          <RecentRoundsMini rounds={allRoundsFull.slice(0, 20)} />
+          {/* السجل السريع (مربعات) */}
+          <RecentRoundsMini rounds={allRoundsFull.slice(0, 30)} />
         </div>
 
         {/* العمود الأيمن: التوقعات + النتيجة */}
