@@ -13,7 +13,10 @@ import {
   deleteRound,
   getRoundById,
   getLastRoundNumber,
+  getAllRounds,
 } from "@/lib/db/queries/rounds";
+import { runImportBacktest } from "@/lib/backtesting/import-backtest";
+import type { ItemSlug } from "@/config/items";
 
 type ActionResult<T = void> =
   | { success: true; data: T }
@@ -140,11 +143,9 @@ export async function getNextRoundNumberAction(): Promise<number> {
    ============================================================ */
 export async function deleteAllRoundsAction(): Promise<ActionResult<{ deleted: number }>> {
   try {
-    // نحذف كل الجولات
     const result = await sql`DELETE FROM rounds RETURNING id`;
     const deletedCount = result.length;
 
-    // نحذف التوقعات المرتبطة (عشان ما تضل معلقة)
     await sql`DELETE FROM predictions`;
 
     revalidatePath("/rounds");
@@ -157,5 +158,33 @@ export async function deleteAllRoundsAction(): Promise<ActionResult<{ deleted: n
   } catch (err) {
     console.error("[deleteAllRoundsAction]", err);
     return { success: false, error: "فشل حذف الجولات" };
+  }
+}
+
+/* ============================================================
+   تشغيل تحليل الأداء (Backtesting) على الجولات الحالية
+   ============================================================ */
+export async function runImportBacktestAction() {
+  try {
+    const rounds = await getAllRounds();
+
+    if (rounds.length < 20) {
+      return {
+        success: false as const,
+        error: `نحتاج 20 جولة على الأقل للتحليل (عندك ${rounds.length})`,
+      };
+    }
+
+    const roundsForModel = rounds.map((r) => ({
+      roundNumber: r.roundNumber,
+      itemSlug: r.itemSlug as ItemSlug,
+    }));
+
+    const result = runImportBacktest(roundsForModel, 10);
+
+    return { success: true as const, data: result };
+  } catch (err) {
+    console.error("[runImportBacktestAction]", err);
+    return { success: false as const, error: "فشل تشغيل التحليل" };
   }
 }

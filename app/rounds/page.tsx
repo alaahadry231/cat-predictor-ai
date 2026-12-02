@@ -8,7 +8,7 @@ import { getAllRounds } from "@/lib/db/queries/rounds";
 import { getAllPredictions } from "@/lib/db/queries/predictions";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, BarChart3 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,12 @@ export default async function RoundsPage() {
             <ExportCsvButton rounds={rounds} />
             <ExportJsonButton rounds={rounds} predictions={predictions} />
             <ImportButton />
+            <Link href="/rounds/analysis">
+              <Button variant="ghost" size="sm">
+                <BarChart3 className="h-4 w-4" />
+                تحليل الأداء
+              </Button>
+            </Link>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <DeleteAllRoundsButton roundsCount={rounds.length} />
