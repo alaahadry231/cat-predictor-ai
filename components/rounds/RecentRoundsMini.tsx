@@ -11,7 +11,6 @@ interface RecentRound {
 }
 
 export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
-  // نأخذ آخر 30 جولة
   const recent = [...rounds].sort((a, b) => b.roundNumber - a.roundNumber).slice(0, 30);
 
   if (recent.length === 0) {
@@ -35,17 +34,16 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
+        <CardTitle className="flex items-center gap-2 text-sm">
           <History className="h-4 w-4 text-secondary" />
           آخر {recent.length} جولة
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {/* شبكة المربعات - مثل الصورة */}
-        <div className="grid grid-cols-8 sm:grid-cols-10 gap-2">
+        {/* شبكة مربعات صغيرة */}
+        <div className="grid grid-cols-10 gap-1">
           {recent.map((round, index) => {
             const item = ITEMS_BY_SLUG[round.itemSlug];
-            // الخانة رقم 9 (index 8) تكون خضراء دائماً
             const isNinthPosition = index === 8; 
 
             return (
@@ -53,9 +51,9 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
                 key={round.roundNumber}
                 title={`الجولة #${round.roundNumber} — ${item.nameAr}`}
                 className={cn(
-                  "aspect-square rounded-lg flex items-center justify-center text-2xl border transition-all hover:scale-110 cursor-default",
+                  "aspect-square rounded flex items-center justify-center text-sm border transition-all hover:scale-110 cursor-default",
                   isNinthPosition
-                    ? "bg-success/20 border-success shadow-[0_0_10px_rgba(34,197,94,0.3)]"
+                    ? "bg-success/20 border-success shadow-[0_0_8px_rgba(34,197,94,0.3)]"
                     : "bg-white/[0.03] border-white/10 hover:border-white/30"
                 )}
               >
