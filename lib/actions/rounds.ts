@@ -1,5 +1,6 @@
 "use server";
 
+import { sql } from "@/lib/db/connection";
 import { revalidatePath } from "next/cache";
 import {
   createRoundSchema,
@@ -131,5 +132,30 @@ export async function getNextRoundNumberAction(): Promise<number> {
   } catch (err) {
     console.error("[getNextRoundNumberAction]", err);
     return 1;
+  }
+}
+
+/* ============================================================
+   حذف كل الجولات (Reset)
+   ============================================================ */
+export async function deleteAllRoundsAction(): Promise<ActionResult<{ deleted: number }>> {
+  try {
+    // نحذف كل الجولات
+    const result = await sql`DELETE FROM rounds RETURNING id`;
+    const deletedCount = result.length;
+
+    // نحذف التوقعات المرتبطة (عشان ما تضل معلقة)
+    await sql`DELETE FROM predictions`;
+
+    revalidatePath("/rounds");
+    revalidatePath("/dashboard");
+    revalidatePath("/predictions");
+    revalidatePath("/analytics");
+    revalidatePath("/performance");
+
+    return { success: true, data: { deleted: deletedCount } };
+  } catch (err) {
+    console.error("[deleteAllRoundsAction]", err);
+    return { success: false, error: "فشل حذف الجولات" };
   }
 }

@@ -3,6 +3,7 @@ import { RoundsTable } from "@/components/rounds/RoundsTable";
 import { ExportCsvButton } from "@/components/export/ExportButtons";
 import { ExportJsonButton } from "@/components/export/ExportJsonButton";
 import { ImportButton } from "@/components/export/ImportButton";
+import { DeleteAllRoundsButton } from "@/components/rounds/DeleteAllRoundsButton";
 import { getAllRounds } from "@/lib/db/queries/rounds";
 import { getAllPredictions } from "@/lib/db/queries/predictions";
 import Link from "next/link";
@@ -29,12 +30,15 @@ export default async function RoundsPage() {
             <ExportJsonButton rounds={rounds} predictions={predictions} />
             <ImportButton />
           </div>
-          <Link href="/rounds/new">
-            <Button size="sm">
-              <PlusCircle className="h-4 w-4" />
-              جولة جديدة
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <DeleteAllRoundsButton roundsCount={rounds.length} />
+            <Link href="/rounds/new">
+              <Button size="sm">
+                <PlusCircle className="h-4 w-4" />
+                جولة جديدة
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <RoundsTable rounds={rounds} />
