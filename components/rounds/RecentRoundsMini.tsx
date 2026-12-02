@@ -40,8 +40,8 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {/* شبكة مربعات صغيرة */}
-        <div className="grid grid-cols-10 gap-1">
+        {/* شبكة مربعات بحجم ثابت صغير */}
+        <div className="flex flex-wrap gap-1.5">
           {recent.map((round, index) => {
             const item = ITEMS_BY_SLUG[round.itemSlug];
             const isNinthPosition = index === 8; 
@@ -51,13 +51,13 @@ export function RecentRoundsMini({ rounds }: { rounds: RecentRound[] }) {
                 key={round.roundNumber}
                 title={`الجولة #${round.roundNumber} — ${item.nameAr}`}
                 className={cn(
-                  "aspect-square rounded flex items-center justify-center text-sm border transition-all hover:scale-110 cursor-default",
+                  "w-8 h-8 rounded flex items-center justify-center border transition-all hover:scale-110 cursor-default shrink-0",
                   isNinthPosition
                     ? "bg-success/20 border-success shadow-[0_0_8px_rgba(34,197,94,0.3)]"
                     : "bg-white/[0.03] border-white/10 hover:border-white/30"
                 )}
               >
-                {item.emoji}
+                <span className="text-base leading-none">{item.emoji}</span>
               </div>
             );
           })}
